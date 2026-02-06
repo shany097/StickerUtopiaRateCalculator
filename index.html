@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sticker Utopia: Sticker Rate Calculator</title>
+
+<style>
+  /* ================= GLOBAL RESET ================= */
+*{
+  box-sizing:border-box;
+  font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ================= BACKGROUND ================= */
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at 10% 20%, #ff6ec4 0%, transparent 30%),
+    radial-gradient(circle at 90% 30%, #7873f5 0%, transparent 35%),
+    radial-gradient(circle at 50% 90%, #4ade80 0%, transparent 35%),
+    linear-gradient(135deg,#020617,#020617);
+}
+
+/* ================= CARD ================= */
+.card{
+  width:100%;
+  max-width:600px;
+  padding:28px;
+  border-radius:24px;
+
+  /* ↑ less transparency = more readable */
+  background: rgba(10,12,25,0.85);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  box-shadow:
+    0 30px 80px rgba(0,0,0,.6),
+    inset 0 0 0 1px rgba(255,255,255,.08);
+
+  border:1px solid rgba(255,255,255,.12);
+  position:relative;
+  overflow:hidden;
+}
+
+/* shimmer toned down */
+.card:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(120deg, transparent 30%, rgba(255,255,255,.06), transparent 70%);
+  transform:translateX(-100%);
+  animation: shimmer 10s infinite;
+  pointer-events:none;
+}
+
+@keyframes shimmer{
+  0%{transform:translateX(-120%)}
+  50%{transform:translateX(120%)}
+  100%{transform:translateX(120%)}
+}
+
+/* ================= HEADER ================= */
+h2{
+  text-align:center;
+  margin:0 0 12px;
+  font-size:1.6rem;
+  font-weight:700;
+
+  background: linear-gradient(90deg,#ff8bd4,#9a95ff,#5af2a2);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+
+  /* ↑ makes gradient text readable */
+  text-shadow:0 2px 12px rgba(0,0,0,.6);
+}
+
+/* ================= FORM GROUP ================= */
+.group{margin-bottom:14px}
+
+label{
+  display:block;
+  font-size:.82rem;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  margin-bottom:6px;
+
+  /* ↑ pure readable color */
+  color:#e5e7ff;
+}
+
+input,select{
+  width:100%;
+  padding:12px 14px;
+  border-radius:14px;
+
+  border:1px solid rgba(255,255,255,.25);
+
+  /* ↑ darker background for clarity */
+  background:rgba(15,18,40,0.95);
+
+  color:#ffffff;
+  font-size:.95rem;
+  outline:none;
+  transition:.25s ease;
+}
+
+input::placeholder{
+  color:#b6beff;
+}
+
+/* focus = visible but clean */
+input:focus,select:focus{
+  border-color:#9a95ff;
+  box-shadow:
+    0 0 0 3px rgba(154,149,255,.25);
+}
+
+/* ================= RESULT ================= */
+pre{
+  margin-top:16px;
+  padding:16px;
+  border-radius:18px;
+
+  /* ↑ solid readable background */
+  background:rgba(15,18,40,0.95);
+
+  border:1px solid rgba(255,255,255,.2);
+
+  color:#ffffff;
+  font-size:.95rem;
+  line-height:1.6;
+
+  box-shadow:0 15px 40px rgba(0,0,0,.55);
+}
+
+/* ================= HIDDEN ================= */
+.hidden{display:none}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:520px){
+  .card{padding:22px}
+  h2{font-size:1.35rem}
+}
+
+/* ================= MICRO INTERACTIONS ================= */
+select:hover,input:hover{
+  box-shadow:0 6px 16px rgba(0,0,0,.45);
+}
+
+/* ================= GLOW (SUBTLE) ================= */
+.card:after{
+  content:"";
+  position:absolute;
+  width:200px;
+  height:200px;
+  border-radius:50%;
+  background: radial-gradient(circle,#ff6ec433,transparent 70%);
+  top:-60px;
+  right:-60px;
+  filter: blur(40px);
+  pointer-events:none;
+}
+
+</style>
+</head>
+
+<body>
+
+  <div class="card">
+  <h2>Sticker Utopia: Sticker Rate Calculator</h2>
+  
+  <div class="group">
+  <label>Sticker Type</label>
+  <select id="type" onchange="resetAll();toggleFields();">
+    <option value="non-circular">Non-Circular</option>
+    <option value="circular">Circular</option>
+    <option value="sheet">Sheet</option>
+  </select>
+  </div>
+  
+  <div id="dimensionFields">
+  
+    <div class="group">
+      <label id="lengthLabel">Length</label>
+      <input type="number" id="length" placeholder="Enter length" oninput="calculate()">
+    </div>
+  
+    <div class="group" id="widthField">
+      <label>Width</label>
+      <input type="number" id="width" placeholder="Enter width" oninput="calculate()">
+    </div>
+  
+    <div class="group">
+      <label>Unit</label>
+      <select id="unit" onchange="calculate()">
+        <option value="cm">cm</option>
+        <option value="mm">mm</option>
+        <option value="inch">inch</option>
+        <option value="ft">ft</option>
+      </select>
+    </div>
+  
+  </div>
+  
+  <div id="sheetFields" class="hidden">
+    <div class="group">
+      <label>Sheet Size</label>
+      <select id="sheetSize" onchange="calculate()">
+        <option value="">Select sheet</option>
+        <option value="A6">A6</option>
+        <option value="A5">A5</option>
+        <option value="A4">A4</option>
+        <option value="A3">A3</option>
+        <option value="A2">A2</option>
+        <option value="A1">A1</option>
+      </select>
+    </div>
+  </div>
+  
+  <div class="group">
+    <label>Quantity</label>
+    <input type="number" id="qty" placeholder="Enter quantity" oninput="calculate()">
+  </div>
+  
+  <pre id="result">Enter details to see price…</pre>
+  </div>
+  
+  <script>
+  function toCm(value, unit){
+   if(unit==="mm") return value/10;
+   if(unit==="inch") return value*2.54;
+   if(unit==="ft") return value*30.48;
+   return value;
+  }
+  
+  function resetResult(){
+   document.getElementById("result").innerText="Enter details to see price…";
+  }
+  
+  function resetAll(){
+   document.getElementById("length").value="";
+   document.getElementById("width").value="";
+   document.getElementById("sheetSize").value="";
+   document.getElementById("qty").value="";
+   resetResult();
+  }
+  
+  function toggleFields(){
+   let type = document.getElementById("type").value;
+  
+   const sheetFields = document.getElementById("sheetFields");
+   const dimensionFields = document.getElementById("dimensionFields");
+   const widthField = document.getElementById("widthField");
+   const lengthLabel = document.getElementById("lengthLabel");
+   const lengthInput = document.getElementById("length");
+  
+   if(type === "sheet"){
+     sheetFields.classList.remove("hidden");
+     dimensionFields.classList.add("hidden");
+     return;
+   }
+  
+   sheetFields.classList.add("hidden");
+   dimensionFields.classList.remove("hidden");
+  
+   if(type === "circular"){
+     widthField.classList.add("hidden");
+     lengthLabel.innerText = "Diameter";
+     lengthInput.placeholder = "Enter diameter";
+   } else {
+     widthField.classList.remove("hidden");
+     lengthLabel.innerText = "Length";
+     lengthInput.placeholder = "Enter length";
+   }
+  }
+  
+  function calculate(){
+   let type=document.getElementById("type").value;
+   let qty=parseInt(document.getElementById("qty").value);
+   if(!qty){resetResult();return}
+  
+   if(type==="sheet"){
+     const sheetPrices={A6:100,A5:150,A4:250,A3:450,A2:900,A1:1800};
+     let sheet=document.getElementById("sheetSize").value;
+     if(!sheet){resetResult();return}
+     document.getElementById("result").innerText=
+  `MODE: SHEET
+  Sheet: ${sheet}
+  Rate: Rs ${sheetPrices[sheet]}
+  Quantity: ${qty}
+  TOTAL: Rs ${sheetPrices[sheet]*qty}`;
+     return;
+   }
+  
+   let unit=document.getElementById("unit").value;
+   let length=toCm(parseFloat(document.getElementById("length").value),unit);
+   let width=toCm(parseFloat(document.getElementById("width").value),unit);
+  
+   if(!length || (type==="non-circular" && !width)){resetResult();return}
+  
+   let longerSide=(type==="non-circular")?Math.max(length,width):length;
+   let mode=(longerSide<=20)?"cut":"area";
+  
+   if(mode==="cut"){
+     const slabs=[3,6,10,12,15,18,20];
+     let sizeSlab=slabs.find(s=>longerSide<=s);
+  
+     const prices={
+      3:{1:12,10:100,50:450,100:800,500:3000,5000:5},
+      6:{1:25,10:230,50:1050,100:1600,500:7000,5000:13},
+      10:{1:45,10:400,50:1500,100:2200,500:16000,5000:37},
+      12:{1:55,10:480,50:1800,100:2600,500:22000,5000:52},
+      15:{1:70,10:600,50:2300,100:3200,500:32000,5000:77},
+      18:{1:85,10:750,50:2800,100:3900,500:45000,5000:109},
+      20:{1:100,10:850,50:3300,100:4600,500:58000,5000:136}
+     };
+  
+     let q=qty>=5000?5000:qty>=500?500:qty>=100?100:qty>=50?50:qty>=10?10:1;
+     let total=q===5000?prices[sizeSlab][5000]*qty:Math.round((prices[sizeSlab][q]/q)*qty);
+  
+     document.getElementById("result").innerText=
+  `MODE: CUT-PIECE (Auto)
+  Effective Size: ${sizeSlab} cm
+  Quantity: ${qty}
+  TOTAL: Rs ${total}`;
+   }
+  
+   if(mode==="area"){
+     let area=(type==="circular")
+       ? Math.PI*(length/2)*(length/2)
+       : length*width;
+  
+     let areaSqFt=area/929.03;
+     let total=Math.round(areaSqFt*150*qty);
+  
+     document.getElementById("result").innerText=
+  `MODE: AREA (Auto)
+  Area per piece: ${area.toFixed(2)} cm²
+  Rate: Rs 150 / sq ft
+  Quantity: ${qty}
+  TOTAL: Rs ${total}`;
+   }
+  }
+  </script>
+  
+  </body>
+  
+</html>
